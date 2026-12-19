@@ -909,7 +909,8 @@
     }
 
     async function callGeminiVision(promptText, base64Images = []) {
-      const apiKey = ""; // Injected automatically in Canvas runtime
+      const apiKey = ""; // Configure a secure backend before enabling AI.
+      if (!apiKey) throw new Error("AI not configured");
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const parts = [{ text: promptText }];
       for (const img of base64Images) {
@@ -1827,7 +1828,7 @@
         const out = await callGeminiVision(prompt, [img]);
         txt.textContent = out.comment || 'Shkrim i rregullt! Vazhdo me ushtrime të rregullta.';
       } catch (e) {
-        txt.textContent = 'Analiza AI nuk është e disponueshme tani (offline). Vlerësimi gjeometrik më sipër është i saktë dhe i gatshëm.';
+        txt.textContent = 'Analiza AI nuk është e disponueshme tani (offline). Vlerësimi gjeometrik më sipër është orientues.';
       }
     }
 
@@ -1847,11 +1848,9 @@
         const prompt = `Ti je mësues i gjuhës shqipe. Analizo shkrimin e dorës në këtë imazh. Teksti synues: "${target}". Kthe JSON: {"overallScore": 0-100, "fluencyScore": 0-100, "transcribedText": "...", "words": [{"word":"...", "status":"ok"|"warn", "note":"..."}], "advice":"..."}`;
         data = await callGeminiVision(prompt, [img]);
       } catch (e) {
-        usedAI = false;
-        const words = (target || 'Shkrim i lirë').split(/\s+/).filter(Boolean).map((w, i) => ({
-          word: w, status: i % 3 === 2 ? 'warn' : 'ok', note: i % 3 === 2 ? 'Kujdes te hapësira' : 'Në rregull'
-        }));
-        data = { overallScore: 89, fluencyScore: 87, transcribedText: target || '(Analizë lokale)', words, advice: 'Ruaj vijën bazë dhe distancën e njëtrajtshme midis fjalëve.' };
+        document.getElementById('m2-loading').classList.add('hidden');
+        showToast('Analiza AI nuk është konfiguruar ose nuk është e disponueshme. Nuk u llogarit asnjë rezultat.', 'warning');
+        return;
       }
 
       document.getElementById('m2-loading').classList.add('hidden');
@@ -1887,17 +1886,9 @@
         const prompt = `Ti je ekspert i kontrollit të alfabetit shqip (36 shkronja). Analizo fletën e skanuar (imazhi 1). Kthe JSON: {"overallScore":0-100,"printScore":0-100,"cursiveScore":0-100,"attentionLetters":["Ç ç"],"letters":[{"letter":"A a","status":"ok"|"warn","score":96,"note":"Rregullt"}],"tips":["..."]}`;
         data = await callGeminiVision(prompt, imgs);
       } catch (e) {
-        data = {
-          overallScore: 91, printScore: 95, cursiveScore: 87,
-          attentionLetters: ['Ç ç', 'Dh dh', 'Rr rr'],
-          letters: [
-            { letter: 'A a', status: 'ok', score: 97, note: 'Rregullt' },
-            { letter: 'Ç ç', status: 'warn', score: 78, note: 'Bishti i ç-së' },
-            { letter: 'Dh dh', status: 'warn', score: 81, note: 'Lidhja d-h' },
-            { letter: 'Ë ë', status: 'ok', score: 94, note: 'Pikat e sakta' }
-          ],
-          tips: ['Shkronjat e shtypit janë shumë të qarta.', 'Kushtoji vëmendje bishtit të Ç-së dhe lidhjes te Dh/Rr.']
-        };
+        document.getElementById('m3-loading').classList.add('hidden');
+        showToast('Analiza AI nuk është konfiguruar ose nuk është e disponueshme. Nuk u llogarit asnjë rezultat.', 'warning');
+        return;
       }
 
       document.getElementById('m3-loading').classList.add('hidden');
